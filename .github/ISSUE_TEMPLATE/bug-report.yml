@@ -1,0 +1,63 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in the SimpleBeacon AI Guardrails action
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to file a bug report! Before you submit, please check existing issues to avoid duplicates.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Workflow YAML
+      description: Paste the relevant `.github/workflows/*.yml` snippet (remove secrets).
+      render: yaml
+    validations:
+      required: true
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Tier
+      options:
+        - Community (no license token)
+        - Team Guardrails ($49/mo)
+        - Team Growth ($149/mo)
+    validations:
+      required: true
+  - type: input
+    id: action-version
+    attributes:
+      label: Action version
+      placeholder: "simplebeacon/guardrails@v1"
+    validations:
+      required: true
+  - type: input
+    id: cli-version
+    attributes:
+      label: SimpleBeacon CLI version
+      description: Run `npx simplebeacon --version` locally.
+      placeholder: "e.g. 1.2.3"
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Action logs
+      description: Paste the relevant job log output (remove any secrets/tokens).
+      render: shell
+    validations:
+      required: false
+  - type: textarea
+    id: repo
+    attributes:
+      label: Repository link (optional)
+      description: If the repo is public, share a link to the failing workflow run.
+    validations:
+      required: false

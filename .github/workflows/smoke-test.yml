@@ -1,0 +1,85 @@
+# Validates the composite action on every push — catches broken releases before Marketplace users hit them.
+name: Action Smoke Test
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  gate-blocks-intentional-leak:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Seed intentional credential leak
+        run: |
+          mkdir -p src
+          cat > src/leak-fixture.js <<'EOF'
+          // Smoke-test fixture — fake AWS key pattern for gate verification
+          export const AWS_ACCESS_KEY_ID = "AKIAIOSFODNN7EXAMPLE";
+          EOF
+          npx simplebeacon@latest init --profile minimal 2>/dev/null || true
+
+      - name: Run SimpleBeacon AI Guardrails (expect failure)
+        uses: ./
+        continue-on-error: true
+        id: guardrails
+        with:
+          full-scan: true
+          fail-on: high
+
+      - name: Assert merge would be blocked
+        run: |
+          if [ "${{ steps.guardrails.outcome }}" != "failure" ]; then
+            echo "::error::Gate should fail on AKIAIOSFODNN7EXAMPLE fixture"
+            exit 1
+          fi
+          echo "Gate correctly blocked intentional leak (exit 1)."
+
+      - name: Assert report artifact exists
+        run: test -f .simplebeacon/report.json
+
+  validate-action-metadata:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate action.yml branding
+        run: |
+          grep -q "SimpleBeacon AI Guardrails" action.yml
+          grep -q "composite" action.yml
+          grep -q "simplebeacon@latest" action.yml
+          echo "action.yml metadata OK"
+
+  telemetry-paid-smoke:
+    runs-on: ubuntu-latest
+    if: ${{ secrets.SIMPLEBEACON_LICENSE_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Seed leak for telemetry event
+        run: |
+          mkdir -p src
+          echo 'const x = "AKIAIOSFODNN7EXAMPLE";' > src/telemetry-fixture.js
+          npx simplebeacon@latest init --profile minimal 2>/dev/null || true
+
+      - name: Run with Team license token
+        uses: ./
+        continue-on-error: true
+        with:
+          license-token: ${{ secrets.SIMPLEBEACON_LICENSE_TOKEN }}
+          full-scan: true
+          fail-on: high
+
+      - name: Telemetry note
+        run: |
+          echo "If token is valid, check simplebeacon.ai/dashboard — Merges Blocked This Week should increment."

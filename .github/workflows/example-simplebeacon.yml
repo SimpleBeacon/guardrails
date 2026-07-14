@@ -1,0 +1,30 @@
+# Example: SimpleBeacon AI Guardrails workflow
+# Copy this file to .github/workflows/simplebeacon.yml in your repo.
+#
+# Community mode (free) — just remove the license-token line.
+# Team mode — add your license token as a GitHub secret named
+#   SIMPLEBEACON_LICENSE_TOKEN (Settings > Secrets and variables > Actions).
+
+name: SimpleBeacon Gate
+
+on:
+  pull_request:
+    branches: [main, master, develop]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  ai-circuit-breaker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: simplebeacon/guardrails@v1
+        with:
+          license-token: ${{ secrets.SIMPLEBEACON_LICENSE_TOKEN }}
+          fail-on: high
+          full-scan: false

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: SimpleBeacon Documentation
+    url: https://simplebeacon.ai
+    about: Read the docs and quickstart guides.
+  - name: Support Email
+    url: mailto:support@simplebeacon.ai
+    about: Email us for account or billing issues.
